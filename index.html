@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0ea5e9" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0b1623" media="(prefers-color-scheme: dark)" />
+  <title>Chao Pescao — Juego de mesa presencial</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230ea5e9'/%3E%3Cpath d='M48 32c-5-10-16-14-27-10l-8-7v34l8-7c11 4 22 0 27-10z' fill='%23ffffff'/%3E%3Ccircle cx='39' cy='29' r='3' fill='%230f2942'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-mini" id="brand-mini">
+        <span class="brand-fish-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 32" width="30" height="20">
+            <path d="M44 16C39 7 29 3 18 7L8 1v30l10-6c11 4 21 0 26-9z" fill="currentColor"/>
+            <circle cx="34" cy="13" r="2.6" fill="#fff"/>
+            <circle cx="34.8" cy="13" r="1.2" fill="#0f2942"/>
+          </svg>
+        </span>
+        <span class="brand-title">Chao Pescao</span>
+      </div>
+      <button type="button" id="topbar-room-pill" class="room-pill hidden" title="Copiar código de sala">
+        <span class="pill-dot"></span>
+        <span id="topbar-room-code">----</span>
+      </button>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" id="btn-admin-panel" class="icon-btn icon-btn-accent hidden" aria-label="Panel de administrador" title="Controles de administrador">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+      <button type="button" id="btn-sound" class="icon-btn" aria-label="Sonidos" title="Activar/silenciar sonidos">
+        <svg id="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+      <button type="button" id="btn-rules" class="icon-btn" aria-label="Ver reglas" title="Cómo jugar">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </button>
+      <button type="button" id="btn-theme" class="icon-btn" aria-label="Cambiar tema claro u oscuro" title="Cambiar modo claro/oscuro">
+        <svg id="icon-theme-sun" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg id="icon-theme-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main">
+
+    <!-- ==================== VIEW 1: HOME ==================== -->
+    <section id="view-home" class="view">
+      <div class="hero-card">
+        <div class="hero-ocean-bg" aria-hidden="true">
+          <span class="bubble b1"></span>
+          <span class="bubble b2"></span>
+          <span class="bubble b3"></span>
+        </div>
+
+        <div class="hero-fishes" aria-hidden="true">
+          <!-- Cute Red Fish -->
+          <svg class="hero-fish fish-float-1" viewBox="0 0 120 84" width="96" height="68">
+            <g>
+              <path d="M22 42 L4 22 Q10 42 4 62 Z" fill="#dc2626"/>
+              <path d="M52 14 Q68 2 76 18 Z" fill="#f87171"/>
+              <path d="M56 70 Q68 80 74 66 Z" fill="#dc2626"/>
+              <ellipse cx="66" cy="42" rx="44" ry="28" fill="#ef4444"/>
+              <path d="M36 22 Q48 42 36 62" fill="none" stroke="#fca5a5" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+              <path d="M50 18 Q62 42 50 66" fill="none" stroke="#fca5a5" stroke-width="3.5" stroke-linecap="round" opacity="0.45"/>
+              <circle cx="88" cy="34" r="8" fill="#ffffff"/>
+              <circle cx="90" cy="34" r="4.2" fill="#0f172a"/>
+              <circle cx="91.5" cy="32.5" r="1.5" fill="#ffffff"/>
+              <!-- Cheeky smirk -->
+              <path d="M84 48 Q95 53 105 46" fill="none" stroke="#7f1d1d" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M80 25 L94 28" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round"/>
+            </g>
+          </svg>
+
+          <!-- Cute Blue Fish -->
+          <svg class="hero-fish fish-float-2" viewBox="0 0 120 84" width="96" height="68">
+            <g transform="translate(120,0) scale(-1,1)">
+              <path d="M22 42 L4 22 Q10 42 4 62 Z" fill="#0284c7"/>
+              <path d="M52 14 Q68 2 76 18 Z" fill="#38bdf8"/>
+              <path d="M56 70 Q68 80 74 66 Z" fill="#0284c7"/>
+              <ellipse cx="66" cy="42" rx="44" ry="28" fill="#0ea5e9"/>
+              <path d="M36 22 Q48 42 36 62" fill="none" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round" opacity="0.6"/>
+              <path d="M50 18 Q62 42 50 66" fill="none" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round" opacity="0.5"/>
+              <circle cx="88" cy="34" r="8.5" fill="#ffffff"/>
+              <circle cx="90" cy="34" r="4.5" fill="#0f172a"/>
+              <circle cx="91.8" cy="32.2" r="1.7" fill="#ffffff"/>
+              <!-- Innocent smile -->
+              <path d="M87 49 Q96 55 103 48" fill="none" stroke="#0c4a6e" stroke-width="3.2" stroke-linecap="round"/>
+              <circle cx="78" cy="44" r="4" fill="#7dd3fc" opacity="0.65"/>
+            </g>
+          </svg>
+        </div>
+
+        <h1 class="hero-title">Chao Pescao</h1>
+        <p class="hero-subtitle">Descubre las mentiras... ¡sin pescar la verdad!</p>
+        <div class="hero-badges">
+          <span class="chip chip-blue">4 a 20 jugadores</span>
+          <span class="chip chip-amber">Presencial</span>
+          <span class="chip chip-red">Sin registro</span>
+        </div>
+      </div>
+
+      <!-- Firebase Setup Warning -->
+      <div id="firebase-warning" class="alert-card alert-danger hidden">
+        <div class="alert-title">⚠️ Falta conectar Firebase</div>
+        <p>Abre el archivo <code>firebase-config.js</code> y pega las credenciales de tu proyecto de Firebase Realtime Database para crear o unirte a salas en vivo.</p>
+      </div>
+
+      <!-- Reconnecting Banner -->
+      <div id="reconnect-banner" class="alert-card alert-info hidden">
+        <div class="spinner"></div>
+        <span>Reconectando a tu sala anterior...</span>
+      </div>
+
+      <div class="card form-card">
+        <label class="field-label" for="input-nickname">Tu apodo (nickname)</label>
+        <input
+          type="text"
+          id="input-nickname"
+          class="text-input"
+          placeholder="Ej. Mateo, Sofi, Capitán..."
+          maxlength="16"
+          autocomplete="off"
+          autocapitalize="words"
+        />
+
+        <button type="button" id="btn-create-room" class="btn btn-primary btn-lg btn-block">
+          🎣 Crear nueva sala
+        </button>
+
+        <div class="divider"><span>o únete a tus amigos</span></div>
+
+        <div class="join-row">
+          <input
+            type="text"
+            id="input-room-code"
+            class="text-input code-input"
+            placeholder="CÓDIGO"
+            maxlength="6"
+            autocomplete="off"
+            autocapitalize="characters"
+          />
+          <button type="button" id="btn-join-room" class="btn btn-secondary btn-lg">
+            Entrar
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: LOBBY ==================== -->
+    <section id="view-lobby" class="view hidden">
+      <div class="card room-code-card">
+        <div class="room-code-top">
+          <span class="eyebrow">CÓDIGO DE SALA</span>
+          <span id="lobby-deck-pill" class="chip chip-teal">🃏 102 / 102 preguntas</span>
+        </div>
+        <div id="lobby-room-code" class="big-code">----</div>
+        <div class="code-actions">
+          <button type="button" id="btn-copy-code" class="btn btn-soft btn-sm">📋 Copiar código</button>
+          <button type="button" id="btn-copy-link" class="btn btn-soft btn-sm">🔗 Copiar enlace</button>
+        </div>
+      </div>
+
+      <!-- Players List -->
+      <div class="card">
+        <div class="card-header-row">
+          <h2 class="section-title">Jugadores <span id="lobby-player-count" class="count-badge">0 / 20</span></h2>
+        </div>
+
+        <div id="lobby-mode-banner" class="info-pill">
+          Mínimo 4 jugadores para empezar.
+        </div>
+
+        <ul id="lobby-players-list" class="players-grid"></ul>
+      </div>
+
+      <!-- Settings -->
+      <div class="card">
+        <h2 class="section-title">Ajustes de la partida</h2>
+
+        <div class="setting-block">
+          <div class="setting-head">
+            <span class="setting-label">Vueltas completas</span>
+            <span id="lobby-laps-hint" class="setting-hint">Todos serán pescador 1 vez</span>
+          </div>
+          <div class="segmented" id="seg-laps">
+            <button type="button" class="seg-btn active" data-laps="1">1 vuelta</button>
+            <button type="button" class="seg-btn" data-laps="2">2 vueltas</button>
+            <button type="button" class="seg-btn" data-laps="3">3 vueltas</button>
+          </div>
+        </div>
+
+        <div class="setting-block">
+          <div class="setting-head">
+            <span class="setting-label">Puntuación</span>
+          </div>
+          <div class="segmented" id="seg-scoring">
+            <button type="button" class="seg-btn active" data-mode="normal">Normal</button>
+            <button type="button" class="seg-btn" data-mode="pro">Profesional</button>
+          </div>
+          <p id="scoring-mode-desc" class="setting-desc">
+            Pescado Azul gana +1 si sale antes que todos los Rojos. Rojos no descubiertos ganan +1.
+          </p>
+        </div>
+      </div>
+
+      <!-- Lobby Actions -->
+      <div id="lobby-admin-actions" class="stack-actions hidden">
+        <button type="button" id="btn-start-game" class="btn btn-primary btn-lg btn-block" disabled>
+          🚀 ¡Empezar partida!
+        </button>
+        <button type="button" id="btn-lobby-delete-room" class="btn btn-danger-outline btn-block">
+          🗑️ Cerrar y borrar sala
+        </button>
+      </div>
+
+      <div id="lobby-guest-actions" class="stack-actions hidden">
+        <div class="waiting-banner">
+          <div class="spinner"></div>
+          <span id="lobby-waiting-text">Esperando a que el administrador inicie la partida...</span>
+        </div>
+        <button type="button" id="btn-leave-room" class="btn btn-soft btn-block">
+          Salir de la sala
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: PLAYING ==================== -->
+    <section id="view-playing" class="view hidden">
+
+      <!-- TOP HALF: Always visible Question Panel -->
+      <div class="card question-panel">
+        <div class="round-meta-row">
+          <span id="play-round-badge" class="chip chip-teal">Vuelta 1/1 · Ronda 1/6</span>
+          <span id="play-scoring-badge" class="chip chip-soft">Normal</span>
+        </div>
+
+        <div class="fisher-announcement">
+          <span class="fisher-pill-icon">🎣</span>
+          <span>Pescador: <strong id="play-fisher-name">---</strong></span>
+        </div>
+
+        <div class="question-box">
+          <span class="question-kicker">PREGUNTA DE LA RONDA</span>
+          <p id="play-question-text" class="question-text">Cargando pregunta...</p>
+        </div>
+
+        <div id="play-my-team-bar" class="my-team-bar hidden">
+          <span class="team-dot" id="play-my-team-dot"></span>
+          <span id="play-my-team-label">Tu pareja: ---</span>
+        </div>
+      </div>
+
+      <!-- BOTTOM HALF A: FISHER ZONE -->
+      <div id="fisher-zone" class="role-panel hidden">
+        <div class="card fisher-hero-card">
+          <div class="fisher-hero-top">
+            <div class="fisher-svg-wrap" aria-hidden="true">
+              <!-- Playful Fisher Illustration -->
+              <svg viewBox="0 0 90 90" width="68" height="68">
+                <circle cx="45" cy="45" r="42" fill="var(--amber-soft)"/>
+                <!-- Hat -->
+                <path d="M22 42 Q45 14 68 42 Z" fill="#f59e0b"/>
+                <ellipse cx="45" cy="43" rx="30" ry="7" fill="#d97706"/>
+                <rect x="29" y="34" width="32" height="5" rx="2.5" fill="#0ea5e9"/>
+                <!-- Face -->
+                <circle cx="45" cy="54" r="15" fill="#fde68a"/>
+                <circle cx="39.5" cy="52" r="2.2" fill="#0f2942"/>
+                <circle cx="50.5" cy="52" r="2.2" fill="#0f2942"/>
+                <path d="M40 59 Q45 64 50 59" fill="none" stroke="#0f2942" stroke-width="2.4" stroke-linecap="round"/>
+                <!-- Fishing rod + hook -->
+                <path d="M64 68 Q75 36 82 22" fill="none" stroke="#92400e" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M82 22 L82 44 Q82 50 77 50 Q74 50 74 47" fill="none" stroke="#0ea5e9" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="fisher-hero-copy">
+              <div class="role-badge role-badge-fisher">¡ERES EL PESCADOR!</div>
+              <p class="role-tip">Lee la pregunta en voz alta. Escucha las respuestas y toca los pescados que creas que son <strong>MENTIRA</strong>.</p>
+            </div>
+          </div>
+
+          <div class="fisher-stats-bar">
+            <div class="stat-box">
+              <span class="stat-label">Puntos acumulados</span>
+              <span id="fisher-points-live" class="stat-value">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Rojos por hallar</span>
+              <span id="fisher-reds-left" class="stat-value">0</span>
+            </div>
+          </div>
+
+          <button type="button" id="btn-plant" class="btn btn-amber btn-lg btn-block" disabled>
+            🛑 Plantarse y asegurar puntos
+          </button>
+        </div>
+
+        <div class="fish-grid-header">
+          <span>Toca un pescado para voltearlo</span>
+          <span class="small-muted">(+1 extra si hallas todos los rojos)</span>
+        </div>
+        <div id="fisher-fish-grid" class="fish-cards-grid"></div>
+      </div>
+
+      <!-- BOTTOM HALF B: FISH (RED / BLUE) ZONE -->
+      <div id="fish-zone" class="role-panel hidden">
+        <div class="fish-status-bar">
+          <span id="fish-my-status-pill" class="chip chip-soft">🔒 Tu pescado sigue oculto</span>
+          <span id="fish-live-streak" class="chip chip-amber">🎣 Pescador: 0 pts</span>
+        </div>
+
+        <!-- Persistent Hold-to-Reveal Card (never destroyed on Firebase updates!) -->
+        <div
+          id="hold-card"
+          class="hold-card"
+          role="button"
+          tabindex="0"
+          aria-label="Mantén presionado para revelar tu pescado y la respuesta real"
+        >
+          <!-- Closed State -->
+          <div class="hold-closed-face">
+            <div class="hold-waves" aria-hidden="true">
+              <span class="bubble b1"></span>
+              <span class="bubble b2"></span>
+              <span class="bubble b3"></span>
+            </div>
+            <div class="hold-silhouette" aria-hidden="true">
+              <svg viewBox="0 0 110 72" width="88" height="58">
+                <path d="M22 36 L6 18 Q12 36 6 54 Z" fill="currentColor" opacity="0.7"/>
+                <ellipse cx="62" cy="36" rx="38" ry="24" fill="currentColor"/>
+                <text x="64" y="45" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="28" font-weight="700" fill="var(--surface)">?</text>
+              </svg>
+            </div>
+            <div class="hold-cta-title">👆 MANTÉN PRESIONADO</div>
+            <p class="hold-cta-sub">Sin soltar, para ver tu pescado y la respuesta real en secreto</p>
+          </div>
+
+          <!-- Revealed State (Visible ONLY while pressing) -->
+          <div class="hold-revealed-face">
+            <div id="secret-fish-svg" class="secret-fish-svg" aria-hidden="true"></div>
+            <div id="secret-role-badge" class="secret-role-badge">PESCADO ROJO</div>
+            <p id="secret-role-instruction" class="secret-role-instruction">¡Inventa una mentira convincente!</p>
+
+            <div class="secret-answer-box">
+              <span class="secret-answer-label">RESPUESTA REAL</span>
+              <div id="secret-answer-text" class="secret-answer-text">---</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Mesa Status for Fish Players -->
+        <div class="card live-mesa-card">
+          <div class="card-header-row">
+            <h3 class="mini-title">Mesa en vivo</h3>
+            <span id="fish-mesa-counter" class="small-muted">0 volteados</span>
+          </div>
+          <div id="fish-table-status" class="mini-fish-grid"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== VIEW 4: ROUND RESULT ==================== -->
+    <section id="view-round-result" class="view hidden">
+      <div id="result-hero" class="result-hero">
+        <div id="result-hero-svg" class="result-hero-svg" aria-hidden="true"></div>
+        <h2 id="result-hero-title" class="result-hero-title">¡Fin de la ronda!</h2>
+        <p id="result-hero-subtitle" class="result-hero-subtitle">---</p>
+      </div>
+
+      <div class="card truth-card">
+        <span class="eyebrow">LA VERDAD</span>
+        <p id="result-question" class="truth-question">---</p>
+        <div class="truth-answer-pill" id="result-answer">---</div>
+        <div class="blue-reveal-row">
+          <span>🐟💙 El Pescado Azul era:</span>
+          <strong id="result-blue-team">---</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">Puntos de esta ronda</h3>
+        <ul id="result-points-list" class="points-list"></ul>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">Tabla de posiciones</h3>
+        <ol id="result-scoreboard" class="scoreboard-list"></ol>
+      </div>
+
+      <div id="result-admin-actions" class="stack-actions hidden">
+        <button type="button" id="btn-next-round" class="btn btn-primary btn-lg btn-block">
+          ➡️ Siguiente ronda
+        </button>
+      </div>
+      <div id="result-guest-wait" class="waiting-banner hidden">
+        <div class="spinner"></div>
+        <span id="result-waiting-text">Esperando a que el administrador pase a la siguiente ronda...</span>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: FINISHED / PODIUM ==================== -->
+    <section id="view-finished" class="view hidden">
+      <div class="card podium-card">
+        <span class="eyebrow">¡PARTIDA TERMINADA!</span>
+        <h2 class="podium-title">🏆 Podio Final</h2>
+        <div id="podium-stage" class="podium-stage"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-row">
+          <h3 class="section-title">Clasificación completa</h3>
+          <span id="finished-deck-pill" class="chip chip-teal">🃏 0 usadas</span>
+        </div>
+        <ol id="final-scoreboard" class="scoreboard-list"></ol>
+      </div>
+
+      <div id="finished-admin-actions" class="stack-actions hidden">
+        <button type="button" id="btn-new-game-same-room" class="btn btn-primary btn-lg btn-block">
+          🔄 Nuevo juego (misma sala)
+        </button>
+        <p class="helper-center">Mantiene a todos en la sala y recuerda las preguntas ya usadas y saltadas para no repetirlas.</p>
+        <button type="button" id="btn-end-delete-room" class="btn btn-danger btn-lg btn-block">
+          🗑️ Terminar partida y borrar sala
+        </button>
+      </div>
+
+      <div id="finished-guest-actions" class="stack-actions hidden">
+        <div class="waiting-banner">
+          <div class="spinner"></div>
+          <span id="finished-waiting-text">Esperando a que el administrador inicie un nuevo juego o cierre la sala...</span>
+        </div>
+        <button type="button" id="btn-finished-leave" class="btn btn-soft btn-block">
+          Salir al inicio
+        </button>
+      </div>
+    </section>
+
+    <!-- Generous bottom safe-area spacer so Netlify watermark NEVER covers content -->
+    <div class="netlify-safe-spacer" aria-hidden="true"></div>
+  </main>
+
+  <!-- ==================== CONFIRM MODAL ==================== -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div id="confirm-icon" class="modal-icon">🐟</div>
+      <h3 id="confirm-title" class="modal-title">¿Confirmar?</h3>
+      <p id="confirm-body" class="modal-body">---</p>
+      <div class="modal-actions">
+        <button type="button" id="btn-confirm-cancel" class="btn btn-soft">Cancelar</button>
+        <button type="button" id="btn-confirm-ok" class="btn btn-primary">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN CONTROLS MODAL ==================== -->
+  <div id="admin-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sheet">
+      <div class="modal-sheet-header">
+        <h3>⚙️ Panel de Administrador</h3>
+        <button type="button" id="btn-close-admin" class="icon-btn" aria-label="Cerrar">✕</button>
+      </div>
+      <p id="admin-deck-info" class="small-muted" style="margin-bottom: 14px;">Preguntas usadas: 0 / 102</p>
+
+      <div class="stack-actions">
+        <button type="button" id="btn-admin-skip-question" class="btn btn-secondary btn-block">
+          🔀 Saltar pregunta actual
+        </button>
+        <p class="helper-small">Marca esta pregunta como saltada (no volverá a salir) y carga una nueva al instante.</p>
+
+        <button type="button" id="btn-admin-skip-turn" class="btn btn-amber btn-block">
+          ⏭️ Saltar turno del pescador
+        </button>
+        <p class="helper-small">Útil si alguien se desconectó o abandonó. Pasa al siguiente pescador sin dar puntos.</p>
+
+        <hr class="modal-divider" />
+
+        <button type="button" id="btn-admin-delete-room" class="btn btn-danger btn-block">
+          🗑️ Terminar partida y borrar sala
+        </button>
+        <p class="helper-small">Cierra la sala para todos y elimina los datos de Firebase para no llenar la memoria.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RULES MODAL ==================== -->
+  <div id="rules-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sheet modal-scroll">
+      <div class="modal-sheet-header">
+        <h3>📖 Reglas de Chao Pescao</h3>
+        <button type="button" id="btn-close-rules" class="icon-btn" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="rules-content">
+        <div class="rule-item">
+          <h4>🎣 Objetivo</h4>
+          <p>El <strong>Pescador</strong> lee la pregunta en voz alta e intenta descubrir todos los <strong>Pescados Rojos</strong> (mentiras) sin voltear antes al <strong>Pescado Azul</strong> (verdad).</p>
+        </div>
+        <div class="rule-item">
+          <h4>🐟 Roles en secreto</h4>
+          <p>Todos los pescados mantienen presionada la parte inferior de su celular para ver su color y la <strong>respuesta real</strong>:</p>
+          <ul>
+            <li><strong>Pescado Rojo:</strong> inventa una respuesta falsa convincente (evita decir la real).</li>
+            <li><strong>Pescado Azul:</strong> debe decir la respuesta real exacta, intentando sonar sospechoso.</li>
+          </ul>
+        </div>
+        <div class="rule-item">
+          <h4>👥 Más de 10 jugadores (hasta 20)</h4>
+          <p>Si entran de 11 a 20 personas, el juego forma <strong>parejas fijas al azar</strong> (y un jugador individual si es impar). Cada pareja comparte el mismo pescado y puntúa como un solo equipo durante toda la partida.</p>
+        </div>
+        <div class="rule-item">
+          <h4>🏆 Puntuación del Pescador</h4>
+          <ul>
+            <li><strong>+1 punto</strong> por cada Pescado Rojo volteado si decide plantarse a tiempo.</li>
+            <li><strong>+1 punto bonus (¡Pleno!)</strong> si descubre todos los Rojos sin tocar al Azul.</li>
+            <li><strong>0 puntos</strong> si voltea al Pescado Azul mientras quedan Rojos ocultos.</li>
+          </ul>
+        </div>
+        <div class="rule-item">
+          <h4>📊 Normal vs. Profesional</h4>
+          <ul>
+            <li><strong>Normal:</strong> el Pescado Azul gana <strong>+1</strong> si sale antes que todos los Rojos. Los Rojos sin descubrir ganan <strong>+1</strong>.</li>
+            <li><strong>Profesional:</strong> el Pescado Azul (si sale antes de tiempo) gana <strong>+1 por cada Rojo que siga oculto</strong>. Cada Rojo sin descubrir gana <strong>+1 por cada pescado volteado</strong> ese turno (incluido el Azul).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="netlify-safe-spacer-mini" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
